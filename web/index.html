@@ -11,6 +11,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Financeiro" />
     <title>Financeiro</title>
+    <script>
+      // Antes do React, para não piscar o tema errado.
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
   </head>
   <body>
     <div id="root"></div>

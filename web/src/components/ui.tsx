@@ -1,6 +1,6 @@
 /**
- * Componentes de interface. Vocabulário visual: filetes finos, raio pequeno (6px) em
- * controles, superfícies brancas sobre papel, números sempre tabulares.
+ * Componentes de interface. Vocabulário visual: vidro fosco sobre papel areia, cantos
+ * bem arredondados, botões em pílula, números sempre tabulares.
  */
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { ApiError } from '../api/client';
@@ -26,7 +26,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{title}</h1>
+        <h1 className="text-[30px] font-bold leading-tight tracking-[-0.03em] sm:text-[38px]">{title}</h1>
         {description && <p className="mt-1 text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -43,9 +43,9 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
   );
 }
 
-/** Bloco de conteúdo: superfície branca com filete; usado com parcimônia. */
+/** Cartão de vidro. */
 export function Panel({ children, className, padded = true }: { children: ReactNode; className?: string; padded?: boolean }) {
-  return <section className={cx('rounded-lg border border-rule bg-surface', padded && 'p-5', className)}>{children}</section>;
+  return <section className={cx('glass rounded-3xl', padded && 'p-5', className)}>{children}</section>;
 }
 
 /** Par rótulo/valor para resumos. */
@@ -68,7 +68,7 @@ const TONES = {
 };
 
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: keyof typeof TONES }) {
-  return <span className={cx('inline-flex items-center rounded px-1.5 py-0.5 text-[12px] font-medium leading-tight', TONES[tone])}>{children}</span>;
+  return <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium leading-tight', TONES[tone])}>{children}</span>;
 }
 
 // ─── Controles ───────────────────────────────────────────────────────────────
@@ -81,12 +81,12 @@ export function Button({ variant = 'secondary', size = 'md', className, ...props
       type="button"
       {...props}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-9 px-3.5 text-sm',
-        variant === 'primary' && 'bg-accent text-accent-ink hover:bg-accent-hover',
-        variant === 'secondary' && 'border border-rule-strong bg-surface text-ink hover:bg-sunken',
+        'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm',
+        variant === 'primary' && 'bg-accent text-accent-ink shadow-[0_4px_14px_-6px_var(--accent)] hover:bg-accent-hover',
+        variant === 'secondary' && 'border border-rim bg-surface-solid/80 text-ink hover:bg-surface-solid',
         variant === 'ghost' && 'text-ink-2 hover:bg-sunken hover:text-ink',
-        variant === 'danger' && 'border border-rule-strong bg-surface text-neg hover:bg-neg-soft',
+        variant === 'danger' && 'border border-rim bg-surface-solid/80 text-neg hover:bg-neg-soft',
         className,
       )}
     />
@@ -94,7 +94,7 @@ export function Button({ variant = 'secondary', size = 'md', className, ...props
 }
 
 const control =
-  'h-9 w-full rounded-md border border-rule-strong bg-surface px-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25';
+  'h-10 w-full rounded-xl border border-rule-strong bg-surface-solid/70 px-3 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25';
 
 export function Field({ label, hint, error, children, className }: { label: string; hint?: ReactNode; error?: string; children: (id: string) => ReactNode; className?: string }) {
   const id = useId();
@@ -141,7 +141,7 @@ export function Checkbox({ label, checked, onChange, hint }: { label: string; ch
 /** Abas como controle segmentado. */
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
   return (
-    <div role="tablist" className="inline-flex rounded-md border border-rule-strong bg-surface p-0.5">
+    <div role="tablist" className="inline-flex rounded-full border border-rim bg-sunken p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -149,7 +149,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
           type="button"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cx('h-7 rounded px-3 text-[13px] font-medium', value === o.value ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}
+          className={cx('h-8 rounded-full px-3.5 text-[13px] font-semibold', value === o.value ? 'bg-ink text-paper shadow-sm' : 'text-ink-2 hover:text-ink')}
         >
           {o.label}
         </button>
@@ -164,7 +164,7 @@ export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null;
   const message = error instanceof ApiError ? error.userMessage : error instanceof Error ? error.message : 'Algo deu errado';
   return (
-    <div role="alert" className="rounded-md border border-neg/30 bg-neg-soft px-3 py-2 text-sm text-neg">
+    <div role="alert" className="rounded-xl border border-neg/30 bg-neg-soft px-3 py-2 text-sm text-neg">
       {message}
     </div>
   );
@@ -172,7 +172,7 @@ export function ErrorNote({ error }: { error: unknown }) {
 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-rule-strong px-6 py-10 text-center">
+    <div className="rounded-3xl border border-dashed border-rule-strong bg-sunken/50 px-6 py-10 text-center">
       <p className="font-medium">{title}</p>
       {children && <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -211,11 +211,11 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgb(10_16_13/0.45)] p-4 pt-[8vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={cx('w-full rounded-lg border border-rule bg-surface shadow-[0_20px_60px_-20px_rgb(0_0_0/0.35)]', wide ? 'max-w-3xl' : 'max-w-lg')}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgb(30_21_17/0.42)] p-4 backdrop-blur-[3px] pt-[8vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={cx('w-full rounded-3xl border border-rim bg-surface-solid shadow-[0_24px_80px_-20px_rgb(var(--shadow)/0.45)]', wide ? 'max-w-3xl' : 'max-w-lg')}>
         <div className="flex items-center justify-between border-b border-rule px-5 py-3.5">
           <h2 className="text-[17px] font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Fechar">
+          <button type="button" onClick={onClose} className="rounded-full p-1.5 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Fechar">
             <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 5l10 10M15 5L5 15" /></svg>
           </button>
         </div>
@@ -239,7 +239,7 @@ export function FormActions({ error, children }: { error?: unknown; children: Re
 
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx('overflow-x-auto rounded-lg border border-rule bg-surface', className)}>
+    <div className={cx('glass overflow-x-auto rounded-2xl', className)}>
       <table className="w-full border-collapse text-sm">{children}</table>
     </div>
   );

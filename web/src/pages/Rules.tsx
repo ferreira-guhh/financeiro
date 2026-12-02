@@ -23,7 +23,7 @@ export function RulesPage() {
   return (
     <div className="space-y-10">
       <PageHeader
-        title="Regras de categoria"
+        title="Categorias automáticas"
         description="De/para determinístico: quando a descrição bate com a regra, a categoria é aplicada — na importação e nos lançamentos sem categoria. A primeira regra que casar vence."
         actions={
           <Button onClick={() => apply.mutate(undefined)} disabled={apply.isPending}>

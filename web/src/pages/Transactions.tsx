@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { del, get, patch, post, qs } from '../api/client';
 import { categoryLabel, useAccounts, useAction, useCategories } from '../api/hooks';
 import type { Transaction } from '../api/types';
@@ -42,6 +43,14 @@ export function TransactionsPage() {
   const [filters, setFilters] = useState<Filters>({ accountId: '', type: '', status: '', from: '', to: '', search: '', categoryId: '' });
   const [creating, setCreating] = useState<null | 'entry' | 'transfer'>(null);
   const [editing, setEditing] = useState<Transaction | null>(null);
+  // O botão "+" do menu abre direto o formulário (/lancamentos?novo=1).
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.has('novo')) {
+      setCreating('entry');
+      setParams({}, { replace: true });
+    }
+  }, [params, setParams]);
   const { data: accounts = [] } = useAccounts(true);
   const { data: categories } = useCategories();
   const label = categoryLabel(categories);
@@ -61,8 +70,8 @@ export function TransactionsPage() {
   return (
     <div>
       <PageHeader
-        title="Lançamentos"
-        description="O livro-caixa: tudo o que entrou e saiu, de todas as contas e cartões."
+        title="Gastos e ganhos"
+        description="Tudo o que entrou e saiu, de todas as contas e cartões."
         actions={
           <>
             <Button onClick={() => setCreating('transfer')}>Transferir</Button>

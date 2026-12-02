@@ -20,7 +20,7 @@ export function InstallmentsPage() {
   return (
     <div className="space-y-10">
       <PageHeader
-        title="Parcelamentos"
+        title="Compras parceladas"
         description="Cada compra parcelada é um plano: só a parcela do mês entra no livro-caixa; as futuras ficam como projeção."
         actions={<Button onClick={() => setCreating(true)}>Carnê ou boleto parcelado</Button>}
       />

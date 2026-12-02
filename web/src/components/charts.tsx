@@ -37,10 +37,9 @@ function readTheme(): Theme {
 export function useChartTheme(): Theme {
   const [theme, setTheme] = useState(readTheme);
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const update = () => setTheme(readTheme());
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    const obs = new MutationObserver(() => setTheme(readTheme()));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => obs.disconnect();
   }, []);
   return theme;
 }
@@ -58,7 +57,7 @@ const slotVar = (slot: SeriesDef['slot']) => (slot === 'muted' ? '--series-muted
 function MoneyTooltip({ active, payload, label, formatLabel, series }: TooltipContentProps<number, string> & { formatLabel?: (l: string) => string; series: SeriesDef[] }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="min-w-44 rounded-md border border-rule bg-surface px-3 py-2 text-[13px] shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)]">
+    <div className="min-w-44 rounded-xl border border-rule bg-surface-solid px-3 py-2 text-[13px] shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)]">
       <div className="mb-1 font-medium">{formatLabel ? formatLabel(String(label)) : label}</div>
       {payload.map((p) => {
         const def = series.find((s) => s.key === p.dataKey);

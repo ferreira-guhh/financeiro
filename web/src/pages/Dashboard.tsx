@@ -5,7 +5,7 @@ import { get, qs } from '../api/client';
 import { categoryLabel, useCategories } from '../api/hooks';
 import type { Dashboard, MonthPoint, SafeToSpend } from '../api/types';
 import { CategoryBars, MoneyBarChart } from '../components/charts';
-import { Badge, Button, Empty, ErrorNote, Loading, Money, ProgressBar, SectionTitle, cx } from '../components/ui';
+import { Badge, Button, Empty, ErrorNote, Loading, Money, Panel, ProgressBar, SectionTitle, cx } from '../components/ui';
 import {
   currentMonth,
   formatBRL,
@@ -47,10 +47,13 @@ export function DashboardPage() {
   const isCurrent = month === currentMonth();
 
   return (
-    <div className="space-y-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[26px] font-semibold tracking-[-0.01em]">Painel</h1>
-        <div className="flex items-center gap-1">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[30px] font-bold leading-tight tracking-[-0.03em] sm:text-[38px]">Início</h1>
+          <p className="mt-1 text-ink-2">Como está seu dinheiro neste mês.</p>
+        </div>
+        <div className="flex items-center gap-1 rounded-full border border-rim bg-sunken p-1">
           <Button variant="ghost" size="sm" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Mês anterior">
             ‹
           </Button>
@@ -68,9 +71,9 @@ export function DashboardPage() {
 
       <SafeToSpendHero s={d.safeToSpend} isCurrent={isCurrent} balances={d.balances} available={d.available} />
 
-      <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[1.45fr_1fr]">
-        <section>
-          <SectionTitle aside={<span>últimos 6 meses</span>}>Receitas e despesas</SectionTitle>
+      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+        <Panel>
+          <SectionTitle aside={<span>últimos 6 meses</span>}>Quanto entrou e saiu</SectionTitle>
           {series.data && (
             <MoneyBarChart
               data={series.data.data.map((m) => ({ ...m, income: toNumber(m.income), expenses: toNumber(m.expenses) }))}
@@ -78,27 +81,27 @@ export function DashboardPage() {
               xFormatter={formatMonthShort}
               tooltipLabel={formatMonthLong}
               series={[
-                { key: 'income', label: 'Receitas', slot: 1 },
-                { key: 'expenses', label: 'Despesas', slot: 2 },
+                { key: 'income', label: 'Ganhos', slot: 1 },
+                { key: 'expenses', label: 'Gastos', slot: 2 },
               ]}
             />
           )}
-        </section>
+        </Panel>
 
-        <section>
-          <SectionTitle>{formatMonthTitle(month)}</SectionTitle>
+        <Panel>
+          <SectionTitle>Resumo de {formatMonthTitle(month).toLowerCase()}</SectionTitle>
           <dl className="tabular divide-y divide-rule border-y border-rule">
-            <Row label="Receitas" value={<Money value={d.monthSummary.income} />} />
-            <Row label="Despesas" value={<Money value={d.monthSummary.expenses} />} />
-            <Row label="Resultado" value={<Money value={d.monthSummary.net} sign />} strong />
-            <Row label="Taxa de poupança" value={<span className="num">{formatPercent(d.monthSummary.savingsRate)}</span>} />
-            <Row label="Investimentos" value={<Money value={d.balances.investments} />} />
-            <Row label="Fatura dos cartões" value={<Money value={d.balances.creditCardDebt} />} />
+            <Row label="Ganhos" value={<Money value={d.monthSummary.income} />} />
+            <Row label="Gastos" value={<Money value={d.monthSummary.expenses} />} />
+            <Row label={isNegative(d.monthSummary.net) ? 'Faltou' : 'Sobrou'} value={<Money value={d.monthSummary.net} sign />} strong />
+            <Row label="Quanto você guardou" value={<span className="num">{formatPercent(d.monthSummary.savingsRate)}</span>} />
+            <Row label="Investido" value={<Money value={d.balances.investments} />} />
+            <Row label="Faturas dos cartões" value={<Money value={d.balances.creditCardDebt} />} />
           </dl>
-        </section>
+        </Panel>
 
-        <section>
-          <SectionTitle aside={<Link to="/recorrentes" className="hover:text-ink hover:underline">ver todas</Link>}>Contas dos próximos 30 dias</SectionTitle>
+        <Panel>
+          <SectionTitle aside={<Link to="/recorrentes" className="hover:text-ink hover:underline">ver todas</Link>}>Contas a pagar e receber (30 dias)</SectionTitle>
           {d.upcomingBills.items.length === 0 ? (
             <Empty title="Nada agendado">Cadastre contas fixas (aluguel, assinaturas, salário) para ver o que vem por aí.</Empty>
           ) : (
@@ -116,9 +119,9 @@ export function DashboardPage() {
               ))}
             </ul>
           )}
-        </section>
+        </Panel>
 
-        <section>
+        <Panel>
           <SectionTitle aside={<Link to="/cartoes" className="hover:text-ink hover:underline">faturas</Link>}>Cartões</SectionTitle>
           {d.creditCards.length === 0 ? (
             <Empty title="Nenhum cartão">Cadastre um cartão para acompanhar faturas e limite.</Empty>
@@ -150,14 +153,14 @@ export function DashboardPage() {
               })}
             </ul>
           )}
-        </section>
+        </Panel>
 
-        <section>
-          <SectionTitle aside={cats.data && <span className="num">{formatBRL(cats.data.total)}</span>}>Gastos por categoria</SectionTitle>
+        <Panel>
+          <SectionTitle aside={cats.data && <span className="num">{formatBRL(cats.data.total)}</span>}>Onde você mais gastou</SectionTitle>
           {cats.data && <CategoryBars rows={cats.data.categories} limit={7} />}
-        </section>
+        </Panel>
 
-        <section className="space-y-10">
+        <Panel className="space-y-10">
           <div>
             <SectionTitle aside={<Link to="/metas" className="hover:text-ink hover:underline">todas</Link>}>Metas</SectionTitle>
             {d.goals.length === 0 ? (
@@ -188,7 +191,7 @@ export function DashboardPage() {
             <SectionTitle aside={<span className="num">{formatBRL(d.upcomingInstallments.totalCommitted)} em 6 meses</span>}>Parcelas futuras</SectionTitle>
             <InstallmentStrip months={d.upcomingInstallments.months} />
           </div>
-        </section>
+        </Panel>
       </div>
     </div>
   );
@@ -259,13 +262,13 @@ function SafeToSpendHero({
   const sourceLabel = { recurring: 'receitas fixas cadastradas', average_3m: 'média dos últimos 3 meses', fixed: 'renda informada' }[s.incomeSource];
 
   return (
-    <section aria-labelledby="safe-title">
-      <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-        <div>
-          <p id="safe-title" className="text-ink-2">
+    <section aria-labelledby="safe-title" className="space-y-5">
+      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+        <Panel className="p-6">
+          <p id="safe-title" className="font-medium text-ink-2">
             {isCurrent ? (over ? 'Você já passou do orçamento livre deste mês' : 'Você pode gastar por dia, até o fim do mês') : `Orçamento livre de ${formatMonthLong(s.month)}`}
           </p>
-          <p className={cx('num mt-1 text-[56px] font-semibold leading-none tracking-[-0.03em] sm:text-[72px]', over && 'text-neg')}>
+          <p className={cx('num mt-2 text-[52px] font-bold leading-none tracking-[-0.04em] sm:text-[68px]', over && 'text-neg')}>
             {isCurrent ? (over ? formatBRL(s.remaining) : formatBRL(s.dailySafeAmount)) : formatBRL(s.discretionary)}
           </p>
           <p className="mt-3 max-w-xl text-sm text-ink-2">
@@ -276,27 +279,37 @@ function SafeToSpendHero({
               </>
             )}
             {isCurrent && over && <>O gasto variável ({formatBRL(s.spentSoFar)}) superou o orçamento livre ({formatBRL(s.discretionary)}). </>}
-            Receita considerada: {formatBRL(s.income)} ({sourceLabel}).
+            Ganho do mês considerado: {formatBRL(s.income)} ({sourceLabel}).
           </p>
-        </div>
-        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-6 lg:grid-cols-1 lg:gap-3 lg:text-right">
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link to="/lancamentos?novo=1" className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink hover:bg-accent-hover">
+              + Lançar gasto ou ganho
+            </Link>
+            <Link to="/lancamentos" className="inline-flex h-10 items-center rounded-full border border-rim bg-surface-solid/80 px-4 text-sm font-semibold hover:bg-surface-solid">
+              Ver meus lançamentos
+            </Link>
+          </div>
+        </Panel>
+        <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
           {[
-            { label: 'Saldo em conta', value: balances.current },
-            { label: 'Previsto no fim do mês', value: available.amount },
-            { label: 'Patrimônio líquido', value: balances.netWorth },
+            { label: 'Dinheiro nas contas hoje', hint: 'Soma das contas e carteiras', value: balances.current },
+            { label: 'Deve sobrar no fim do mês', hint: 'Já descontando o que vai vencer', value: available.amount },
+            { label: 'Tudo o que você tem', hint: 'Contas + investimentos − dívidas', value: balances.netWorth },
           ].map((item) => (
-            <div key={item.label} className="flex items-baseline justify-between gap-4 sm:block">
-              <dt className="text-[13px] text-ink-2">{item.label}</dt>
-              <dd className={cx('num whitespace-nowrap text-[18px] font-semibold sm:text-[21px]', isNegative(item.value) && 'text-neg')}>{formatBRL(item.value)}</dd>
-            </div>
+            <Panel key={item.label} className="flex flex-col justify-between !p-4">
+              <dt className="text-sm font-medium text-ink-2">{item.label}</dt>
+              <dd className={cx('num my-1 whitespace-nowrap text-[24px] font-bold tracking-[-0.02em]', isNegative(item.value) && 'text-neg')}>{formatBRL(item.value)}</dd>
+              <dd className="text-[12px] text-ink-3">{item.hint}</dd>
+            </Panel>
           ))}
         </dl>
       </div>
 
       {/* A régua: 100% = receita do mês. Cada trecho é um compromisso da fórmula do gasto seguro. */}
-      <div className="mt-8">
+      <Panel>
+        <SectionTitle>Para onde vai o dinheiro do mês</SectionTitle>
         <div className="relative">
-          <div className="flex h-5 w-full gap-[2px] overflow-hidden rounded-[4px] bg-sunken" role="img" aria-label="Distribuição da receita do mês">
+          <div className="flex h-5 w-full gap-[2px] overflow-hidden rounded-full bg-sunken" role="img" aria-label="Distribuição da receita do mês">
             {segments.map((x) => (
               <div
                 key={x.key}
@@ -326,7 +339,7 @@ function SafeToSpendHero({
           ))}
         </ul>
         <p className="mt-2 text-[12px] text-ink-3">{s.disclaimer}</p>
-      </div>
+      </Panel>
     </section>
   );
 }

@@ -20,7 +20,7 @@ export function ForecastPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader title="Previsão de caixa" description="Saldo das contas de movimento dia a dia, somando contas fixas, parcelas, pendências e faturas de cartão no vencimento." />
+      <PageHeader title="Previsão do saldo" description="Quanto vai ter na conta em cada dia, já contando contas fixas, parcelas e faturas do cartão." />
       <div className="flex flex-wrap items-center gap-6">
         <Segmented
           value={months}

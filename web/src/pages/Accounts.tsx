@@ -18,7 +18,7 @@ export function AccountsPage() {
   return (
     <div>
       <PageHeader
-        title="Contas"
+        title="Contas bancárias"
         description="Saldo realizado e o saldo projetado com o que ainda está a confirmar. Cartões aparecem com a dívida em aberto."
         actions={
           <Button variant="primary" onClick={() => setEditing('new')}>
