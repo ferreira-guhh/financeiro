@@ -52,7 +52,11 @@ export async function buildApp(env: Env) {
   registerErrorHandler(app);
 
   await app.register(helmet);
-  await app.register(cors, { origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()) });
+  // @fastify/cors libera só GET,HEAD,POST por padrão; o site usa PATCH/PUT/DELETE.
+  await app.register(cors, {
+    origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  });
   await app.register(rateLimit, { global: false });
   await app.register(multipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 10 } });
   await app.register(databasePlugin, { connectionString: env.DATABASE_URL });

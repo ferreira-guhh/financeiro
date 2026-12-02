@@ -367,3 +367,19 @@ describe('transfers', () => {
     expect(fx.statusCode).toBe(422);
   });
 });
+
+describe('CORS', () => {
+  it('libera PATCH/DELETE no preflight do site', async () => {
+    const res = await app.inject({
+      method: 'OPTIONS',
+      url: '/api/v1/accounts/x',
+      headers: {
+        origin: env.CORS_ORIGIN.split(',')[0].trim(),
+        'access-control-request-method': 'DELETE',
+      },
+    });
+    expect(res.statusCode).toBe(204);
+    expect(res.headers['access-control-allow-methods']).toContain('PATCH');
+    expect(res.headers['access-control-allow-methods']).toContain('DELETE');
+  });
+});
