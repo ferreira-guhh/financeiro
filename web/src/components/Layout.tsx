@@ -19,14 +19,13 @@ import {
   Sun,
   Tags,
   Target,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { post } from '../api/client';
 import { useAuth } from '../lib/auth';
-import { cx } from './ui';
+import { Modal, cx } from './ui';
 
 type Item = { to: string; label: string; icon: LucideIcon };
 
@@ -217,19 +216,9 @@ export function Layout() {
       </nav>
 
       {/* Celular: menu completo */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 flex items-end bg-[rgb(30_21_17/0.42)] backdrop-blur-[3px] lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setMenuOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Menu" className="max-h-[85vh] w-full overflow-y-auto rounded-t-[28px] border border-rim bg-surface-solid p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="px-1 text-sm font-medium text-ink-2">{user?.name}</span>
-              <IconButton label="Fechar menu" onClick={() => setMenuOpen(false)}>
-                <X className="size-[18px]" aria-hidden />
-              </IconButton>
-            </div>
-            <Nav onNavigate={() => setMenuOpen(false)} />
-          </div>
-        </div>
-      )}
+      <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title={user?.name ?? 'Menu'} sheet>
+        <Nav onNavigate={() => setMenuOpen(false)} />
+      </Modal>
     </div>
   );
 }

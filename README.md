@@ -23,7 +23,7 @@ npm run web            # terminal 2 → http://localhost:5173
 
 Com a demo: entre com `demo@financeiro.local` / `demo12345`. Sem ela, crie sua conta na tela de login.
 
-Testes: `npm test` (82 testes, contra um Postgres real — o banco `financeiro_test` é recriado a cada execução).
+Testes: `npm test` (84 testes, contra um Postgres real — o banco `financeiro_test` é recriado a cada execução). Por padrão ele usa `postgres:postgres@localhost:5432`; se a sua senha for outra, rode com `TEST_DATABASE_URL=postgresql://usuario:senha@localhost:5432/financeiro_test npm test`.
 Backup: `DATABASE_URL=... api/scripts/backup.sh` (pg_dump com retenção; instruções de restauração no arquivo). No Windows, rode pelo Git Bash ou WSL.
 
 ## Seu planejamento → o que foi construído

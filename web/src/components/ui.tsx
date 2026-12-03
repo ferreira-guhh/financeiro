@@ -82,7 +82,7 @@ export function Button({ variant = 'secondary', size = 'md', className, ...props
       {...props}
       className={cx(
         'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm',
+        size === 'sm' ? 'h-8 px-3 text-[13px] pointer-coarse:h-11' : 'h-10 px-4 text-sm pointer-coarse:h-11',
         variant === 'primary' && 'bg-accent text-accent-ink shadow-[0_4px_14px_-6px_var(--accent)] hover:bg-accent-hover',
         variant === 'secondary' && 'border border-rim bg-surface-solid/80 text-ink hover:bg-surface-solid',
         variant === 'ghost' && 'text-ink-2 hover:bg-sunken hover:text-ink',
@@ -196,32 +196,38 @@ export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 
 
 // ─── Modal ───────────────────────────────────────────────────────────────────
 
-export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
+/** Janela sobre a página. O <dialog> nativo prende o foco, fecha com Esc e devolve o foco ao sair. */
+export function Modal({ open, onClose, title, children, wide, sheet }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; sheet?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    ref.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus();
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      previous?.focus();
-    };
-  }, [open, onClose]);
+    ref.current?.showModal();
+    // O showModal foca o botão Fechar; o primeiro campo do formulário é mais útil.
+    ref.current?.querySelector<HTMLElement>('input, select, textarea')?.focus();
+  }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgb(30_21_17/0.42)] p-4 backdrop-blur-[3px] pt-[8vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={cx('w-full rounded-3xl border border-rim bg-surface-solid shadow-[0_24px_80px_-20px_rgb(var(--shadow)/0.45)]', wide ? 'max-w-3xl' : 'max-w-lg')}>
-        <div className="flex items-center justify-between border-b border-rule px-5 py-3.5">
-          <h2 className="text-[17px] font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-full p-1.5 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Fechar">
-            <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 5l10 10M15 5L5 15" /></svg>
-          </button>
-        </div>
-        <div className="p-5">{children}</div>
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      className={cx(
+        'border border-rim bg-surface-solid p-0 text-ink shadow-[0_24px_80px_-20px_rgb(var(--shadow)/0.45)] backdrop:bg-[rgb(30_21_17/0.42)] backdrop:backdrop-blur-[3px]',
+        sheet ? 'mb-0 mt-auto w-full max-w-none rounded-t-[28px] pb-[env(safe-area-inset-bottom)]' : cx('mx-auto mt-[8vh] w-[calc(100%-2rem)] rounded-3xl', wide ? 'max-w-3xl' : 'max-w-lg'),
+      )}
+    >
+      <div className="flex items-center justify-between border-b border-rule px-5 py-3">
+        <h2 className="text-[17px] font-semibold">{title}</h2>
+        <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Fechar">
+          <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 5l10 10M15 5L5 15" /></svg>
+        </button>
       </div>
-    </div>
+      <div className={sheet ? 'p-4' : 'p-5'}>{children}</div>
+    </dialog>
   );
 }
 

@@ -260,7 +260,7 @@ function Review({ batchId, onClose }: { batchId: string; onClose: () => void }) 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
           <Checkbox label="Aprender com minhas correções" hint="Cria regras para as categorias que você escolheu e que não vieram sugeridas." checked={learn} onChange={setLearn} />
           <FormActions error={confirm.error ?? discard.error}>
-            <Button variant="danger" onClick={() => discard.mutate(undefined)}>
+            <Button variant="danger" onClick={() => window.confirm('Descartar esta importação? Nada dela será lançado.') && discard.mutate(undefined)}>
               Descartar
             </Button>
             <Button variant="primary" onClick={() => confirm.mutate(undefined)} disabled={confirm.isPending}>

@@ -374,7 +374,7 @@ describe('CORS', () => {
       method: 'OPTIONS',
       url: '/api/v1/accounts/x',
       headers: {
-        origin: env.CORS_ORIGIN.split(',')[0].trim(),
+        origin: env.CORS_ORIGIN.split(',')[0]!.trim(),
         'access-control-request-method': 'DELETE',
       },
     });

@@ -220,7 +220,7 @@ function InvestmentForm({ inv, onDone }: { inv: Investment | null; onDone: () =>
           </Button>
         )}
         {inv && (
-          <Button variant="danger" onClick={() => remove.mutate(undefined)}>
+          <Button variant="danger" onClick={() => window.confirm('Excluir este investimento?') && remove.mutate(undefined)}>
             Excluir
           </Button>
         )}

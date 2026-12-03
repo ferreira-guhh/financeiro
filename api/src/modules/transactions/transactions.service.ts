@@ -27,7 +27,7 @@ import {
 } from './transactions.schemas.js';
 
 export class TransactionsService {
-  constructor(private readonly db: Database) {}
+  constructor(private readonly db: DbExecutor) {}
 
   // ─── Criação ───────────────────────────────────────────────────────────────
 

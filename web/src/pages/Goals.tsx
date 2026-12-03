@@ -166,7 +166,7 @@ function GoalForm({ goal, onDone }: { goal: Goal | null; onDone: () => void }) {
       {!goal && !linkedAccountId && <Field label="Já guardado">{(id) => <MoneyInput id={id} value={initial} onChange={(e) => setInitial(e.target.value)} />}</Field>}
       <FormActions error={save.error ?? remove.error}>
         {goal && (
-          <Button variant="danger" className="mr-auto" onClick={() => remove.mutate(undefined)}>
+          <Button variant="danger" className="mr-auto" onClick={() => window.confirm('Cancelar esta meta?') && remove.mutate(undefined)}>
             Cancelar meta
           </Button>
         )}

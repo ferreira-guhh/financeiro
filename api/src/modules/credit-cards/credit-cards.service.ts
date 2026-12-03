@@ -255,24 +255,31 @@ export class CreditCardsService {
     const { card } = await this.findOwned(this.db, userId, cardId);
     const key = `${year}-${String(month).padStart(2, '0')}`;
     const invoiceId = await ensureInvoice(this.db, card.id, periodFromDueMonth(key, card));
-    const amounts = (await invoiceAmounts(this.db, [invoiceId])).get(invoiceId)!;
 
     const fromAccountId = input.fromAccountId ?? card.paymentAccountId;
     if (!fromAccountId) throw businessRule('Informe fromAccountId ou defina a conta pagadora do cartão');
 
-    const remaining = amounts.totalCents - amounts.paidCents - amounts.pendingPaymentCents;
-    const amount = input.amount ?? (remaining > 0n ? fromCents(remaining) : null);
-    if (!amount) throw businessRule('Esta fatura não tem valor a pagar');
+    await this.db.transaction(async (tx) => {
+      // Trava a fatura: dois pedidos ao mesmo tempo (clique repetido, dois aparelhos) esperam um pelo outro
+      // e o segundo já vê o pagamento do primeiro no "restante".
+      await tx.select({ id: invoices.id }).from(invoices).where(eq(invoices.id, invoiceId)).for('update');
+      const amounts = (await invoiceAmounts(tx, [invoiceId])).get(invoiceId)!;
+      const remaining = amounts.totalCents - amounts.paidCents - amounts.pendingPaymentCents;
+      if (remaining <= 0n) throw businessRule('Esta fatura não tem valor a pagar');
+      if (input.amount && toCents(input.amount) > remaining) {
+        throw businessRule(`O valor é maior que o que falta pagar (${fromCents(remaining)})`);
+      }
 
-    await new TransactionsService(this.db).createTransfer(userId, {
-      fromAccountId,
-      toAccountId: card.accountId,
-      amount,
-      date: input.date,
-      description: `Pagamento fatura ${String(month).padStart(2, '0')}/${year}`,
-      status: input.status,
-      allowDuplicate: true,
-      invoiceId,
+      await new TransactionsService(tx).createTransfer(userId, {
+        fromAccountId,
+        toAccountId: card.accountId,
+        amount: input.amount ?? fromCents(remaining),
+        date: input.date,
+        description: `Pagamento fatura ${String(month).padStart(2, '0')}/${year}`,
+        status: input.status,
+        allowDuplicate: true,
+        invoiceId,
+      });
     });
     return this.invoiceDetail(userId, cardId, year, month);
   }

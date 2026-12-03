@@ -233,7 +233,7 @@ function RecurringForm({ initial, onDone }: { initial: Recurring | RecurringSugg
       )}
       <FormActions error={save.error ?? remove.error}>
         {existing && (
-          <Button variant="danger" className="mr-auto" onClick={() => remove.mutate(undefined)}>
+          <Button variant="danger" className="mr-auto" onClick={() => window.confirm('Excluir esta conta fixa? Os lançamentos já feitos continuam.') && remove.mutate(undefined)}>
             Encerrar
           </Button>
         )}

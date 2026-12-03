@@ -140,7 +140,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
       </div>
       <FormActions error={save.error ?? archive.error}>
         {account && account.isActive && !isCard && (
-          <Button variant="danger" className="mr-auto" onClick={() => archive.mutate(undefined)}>
+          <Button variant="danger" className="mr-auto" onClick={() => window.confirm('Arquivar esta conta? Ela some das listas, mas o histórico fica guardado.') && archive.mutate(undefined)}>
             Arquivar
           </Button>
         )}

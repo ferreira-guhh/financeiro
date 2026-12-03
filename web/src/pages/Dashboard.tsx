@@ -71,7 +71,7 @@ export function DashboardPage() {
 
       <SafeToSpendHero s={d.safeToSpend} isCurrent={isCurrent} balances={d.balances} available={d.available} />
 
-      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.45fr_1fr]">
         <Panel>
           <SectionTitle aside={<span>últimos 6 meses</span>}>Quanto entrou e saiu</SectionTitle>
           {series.data && (
@@ -93,7 +93,7 @@ export function DashboardPage() {
           <dl className="tabular divide-y divide-rule border-y border-rule">
             <Row label="Ganhos" value={<Money value={d.monthSummary.income} />} />
             <Row label="Gastos" value={<Money value={d.monthSummary.expenses} />} />
-            <Row label={isNegative(d.monthSummary.net) ? 'Faltou' : 'Sobrou'} value={<Money value={d.monthSummary.net} sign />} strong />
+            <Row label={isCurrent ? 'Resultado até agora' : isNegative(d.monthSummary.net) ? 'Faltou' : 'Sobrou'} value={<Money value={d.monthSummary.net} sign />} strong />
             <Row label="Quanto você guardou" value={<span className="num">{formatPercent(d.monthSummary.savingsRate)}</span>} />
             <Row label="Investido" value={<Money value={d.balances.investments} />} />
             <Row label="Faturas dos cartões" value={<Money value={d.balances.creditCardDebt} />} />
@@ -263,7 +263,7 @@ function SafeToSpendHero({
 
   return (
     <section aria-labelledby="safe-title" className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.45fr_1fr]">
         <Panel className="p-6">
           <p id="safe-title" className="font-medium text-ink-2">
             {isCurrent ? (over ? 'Você já passou do orçamento livre deste mês' : 'Você pode gastar por dia, até o fim do mês') : `Orçamento livre de ${formatMonthLong(s.month)}`}
@@ -290,7 +290,7 @@ function SafeToSpendHero({
             </Link>
           </div>
         </Panel>
-        <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
           {[
             { label: 'Dinheiro nas contas hoje', hint: 'Soma das contas e carteiras', value: balances.current },
             { label: 'Deve sobrar no fim do mês', hint: 'Já descontando o que vai vencer', value: available.amount },

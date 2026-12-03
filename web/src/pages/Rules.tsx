@@ -66,7 +66,7 @@ export function RulesPage() {
                       <Button size="sm" variant="ghost" onClick={() => toggle.mutate(r)}>
                         {r.isActive ? 'Pausar' : 'Ativar'}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => remove.mutate(r.id)}>
+                      <Button size="sm" variant="ghost" onClick={() => window.confirm('Excluir esta regra?') && remove.mutate(r.id)}>
                         Excluir
                       </Button>
                     </Td>

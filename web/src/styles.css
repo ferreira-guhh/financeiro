@@ -182,3 +182,8 @@ table .money,
   color: var(--ink-2) !important;
   font-size: 13px;
 }
+
+/* Filhos de grade podem encolher: sem isto, um gráfico ou tabela larga estica a coluna e a página rola para o lado no celular. */
+:where(.grid) > * {
+  min-width: 0;
+}

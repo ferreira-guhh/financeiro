@@ -6,7 +6,7 @@ import { categoryLabel, useAccounts, useAction, useCategories } from '../api/hoo
 import type { Transaction } from '../api/types';
 import { AccountSelect, CategorySelect } from '../components/selects';
 import { Badge, Button, Empty, ErrorNote, Field, FormActions, Input, Loading, Modal, Money, MoneyInput, PageHeader, Segmented, Select, Table, Td, Th } from '../components/ui';
-import { formatDate, moneyToInput, parseMoneyInput, todayISO } from '../lib/format';
+import { formatDate, formatDayMonth, moneyToInput, parseMoneyInput, todayISO } from '../lib/format';
 
 const PAYMENT_METHODS: Record<string, string> = {
   pix: 'Pix',
@@ -82,8 +82,8 @@ export function TransactionsPage() {
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <Input placeholder="Buscar descrição" value={filters.search} onChange={(e) => set('search')(e.target.value)} className="lg:col-span-2" aria-label="Buscar" />
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+        <Input placeholder="Buscar descrição" value={filters.search} onChange={(e) => set('search')(e.target.value)} className="sm:col-span-2" aria-label="Buscar" />
         <AccountSelect value={filters.accountId} onChange={set('accountId')} allowEmpty emptyLabel="Todas as contas" />
         <Select value={filters.type} onChange={(e) => set('type')(e.target.value)} aria-label="Tipo">
           <option value="">Todos os tipos</option>
@@ -106,7 +106,7 @@ export function TransactionsPage() {
             </option>
           ))}
         </Select>
-        <div className="flex items-center gap-2 lg:col-span-2">
+        <div className="flex items-center gap-2 sm:col-span-2">
           <Input type="date" value={filters.from} onChange={(e) => set('from')(e.target.value)} aria-label="De" />
           <span className="text-ink-3">até</span>
           <Input type="date" value={filters.to} onChange={(e) => set('to')(e.target.value)} aria-label="Até" />
@@ -137,7 +137,10 @@ export function TransactionsPage() {
             <tbody>
               {rows.map((t) => (
                 <tr key={t.id} className={t.status === 'cancelled' ? 'opacity-50' : 'hover:bg-paper'}>
-                  <Td className="num whitespace-nowrap text-ink-2">{formatDate(t.date)}</Td>
+                  <Td className="num whitespace-nowrap text-ink-2">
+                    <span className="md:hidden">{formatDayMonth(t.date)}</span>
+                    <span className="hidden md:inline">{formatDate(t.date)}</span>
+                  </Td>
                   <Td>
                     <button type="button" onClick={() => setEditing(t)} className="text-left hover:underline" disabled={t.status === 'cancelled'}>
                       {t.description}
@@ -364,7 +367,7 @@ function EditForm({ tx, onDone }: { tx: Transaction; onDone: () => void }) {
       )}
       <Field label="Observação">{(id) => <Input id={id} value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
       <FormActions error={save.error ?? cancel.error}>
-        <Button variant="danger" onClick={() => cancel.mutate(undefined)} disabled={cancel.isPending} className="mr-auto">
+        <Button variant="danger" onClick={() => window.confirm('Cancelar este lançamento? Ele deixa de contar no saldo.') && cancel.mutate(undefined)} disabled={cancel.isPending} className="mr-auto">
           {isTransfer ? 'Cancelar transferência' : 'Cancelar lançamento'}
         </Button>
         <Button onClick={onDone}>Fechar</Button>

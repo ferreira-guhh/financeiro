@@ -86,6 +86,21 @@ describe('cartões e faturas', () => {
     expect((await api('POST', `/credit-cards/${card.id}/invoices/2026/11/payments`, { date: '2026-11-15' })).statusCode).toBe(422);
   });
 
+  it('dois pagamentos da mesma fatura ao mesmo tempo: só um passa', async () => {
+    const api = await newUser(app);
+    const { checking, card } = await setupCard(api);
+    await ok(api('POST', `/credit-cards/${card.id}/purchases`, { description: 'Mercado', amount: '80.00', date: '2026-11-02' }), 201);
+
+    const pay = () => api('POST', `/credit-cards/${card.id}/invoices/2026/11/payments`, { date: '2026-11-15' });
+    const codes = (await Promise.all([pay(), pay()])).map((r) => r.statusCode).sort();
+    expect(codes).toEqual([201, 422]);
+    expect((await ok(api('GET', `/accounts/${checking.id}`))).balance).toBe('9920.00');
+
+    // Valor maior que o restante também é recusado.
+    await ok(api('POST', `/credit-cards/${card.id}/purchases`, { description: 'Posto', amount: '50.00', date: '2026-11-02' }), 201);
+    expect((await api('POST', `/credit-cards/${card.id}/invoices/2026/11/payments`, { date: '2026-11-15', amount: '60.00' })).statusCode).toBe(422);
+  });
+
   it('transferência para o cartão vira pagamento da fatura fechada mais antiga', async () => {
     const api = await newUser(app);
     const { checking, card } = await setupCard(api);

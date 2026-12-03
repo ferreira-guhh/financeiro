@@ -3,7 +3,7 @@ import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
-import { Loading } from './components/ui';
+import { Button, ErrorNote, Loading } from './components/ui';
 import { AuthProvider, useAuth } from './lib/auth';
 import { AccountsPage } from './pages/Accounts';
 import { CardsPage } from './pages/Cards';
@@ -27,8 +27,23 @@ const queryClient = new QueryClient({
 });
 
 function Protected({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
-  if (loading) return <Loading />;
+  const { user, loading, error, retry, logout } = useAuth();
+  if (loading) return <Loading label="Conectando ao servidor… (pode levar até 1 minuto)" />;
+  if (!user && error) {
+    return (
+      <div className="mx-auto max-w-md space-y-4 p-8 text-center">
+        <ErrorNote error={error} />
+        <div className="flex justify-center gap-2">
+          <Button variant="primary" onClick={retry}>
+            Tentar de novo
+          </Button>
+          <Button variant="ghost" onClick={logout}>
+            Sair
+          </Button>
+        </div>
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/entrar" replace />;
   return <>{children}</>;
 }

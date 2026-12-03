@@ -37,7 +37,14 @@ export async function processAllUsers(db: Database, asOf = today()) {
       ) as u`,
     );
   const results: ProcessingResult[] = [];
-  for (const { userId } of users) results.push(await processUser(db, userId, asOf));
+  for (const { userId } of users) {
+    try {
+      results.push(await processUser(db, userId, asOf));
+    } catch (err) {
+      // Um usuário com problema não pode travar o processamento dos outros.
+      console.error(`Falha ao processar o usuário ${userId}:`, err);
+    }
+  }
   return {
     users: users.length,
     installmentsPosted: results.reduce((a, r) => a + r.installmentsPosted, 0),

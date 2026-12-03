@@ -168,7 +168,7 @@ function PlanDetail({ id, onDone }: { id: string; onDone: () => void }) {
         <div className="space-y-3 border-t border-rule pt-4">
           <Checkbox label="Também cancelar parcelas já lançadas em faturas abertas" hint="Use quando a compra inteira foi cancelada/estornada." checked={cancelPosted} onChange={setCancelPosted} />
           <FormActions error={cancel.error}>
-            <Button variant="danger" onClick={() => cancel.mutate(undefined)} disabled={cancel.isPending}>
+            <Button variant="danger" onClick={() => window.confirm('Cancelar este parcelamento?') && cancel.mutate(undefined)} disabled={cancel.isPending}>
               Cancelar parcelamento
             </Button>
           </FormActions>
