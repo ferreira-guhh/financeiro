@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
-import { get, patch, post } from '../api/client';
+import { del, get, patch, post } from '../api/client';
 import { categoryLabel, useAction, useCards, useCategories } from '../api/hooks';
 import type { CreditCard, InvoiceItem, InvoiceSummary, List } from '../api/types';
 import { AccountSelect, CategorySelect } from '../components/selects';
@@ -259,6 +259,7 @@ function CardForm({ card, onDone }: { card: CreditCard | null; onDone: () => voi
   const [dueDay, setDueDay] = useState(String(card?.dueDay ?? ''));
   const [paymentAccountId, setPaymentAccountId] = useState(card?.paymentAccountId ?? '');
   const save = useAction((body: object) => (card ? patch(`/credit-cards/${card.id}`, body) : post('/credit-cards', body)), onDone);
+  const archive = useAction(() => del(`/credit-cards/${card!.id}`), onDone);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     save.mutate({
@@ -279,7 +280,12 @@ function CardForm({ card, onDone }: { card: CreditCard | null; onDone: () => voi
       </div>
       <Field label="Conta que paga a fatura">{(id) => <AccountSelect id={id} value={paymentAccountId} onChange={setPaymentAccountId} types={['checking', 'savings', 'wallet', 'other']} allowEmpty emptyLabel="Nenhuma" />}</Field>
       {card && <p className="text-[13px] text-ink-3">Mudanças no ciclo valem para as próximas faturas; as existentes mantêm suas datas.</p>}
-      <FormActions error={save.error}>
+      <FormActions error={save.error ?? archive.error}>
+        {card && (
+          <Button variant="danger" className="mr-auto" onClick={() => window.confirm('Arquivar este cartão? Ele some das listas, mas o histórico fica guardado.') && archive.mutate(undefined)}>
+            Arquivar
+          </Button>
+        )}
         <Button onClick={onDone}>Cancelar</Button>
         <Button type="submit" variant="primary" disabled={save.isPending}>
           {card ? 'Salvar' : 'Cadastrar cartão'}

@@ -139,7 +139,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
         <Field label="Cor">{(id) => <input id={id} type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} className="h-9 w-16 rounded-md border border-rule-strong bg-surface p-1" />}</Field>
       </div>
       <FormActions error={save.error ?? archive.error}>
-        {account && account.isActive && !isCard && (
+        {account && account.isActive && (
           <Button variant="danger" className="mr-auto" onClick={() => window.confirm('Arquivar esta conta? Ela some das listas, mas o histórico fica guardado.') && archive.mutate(undefined)}>
             Arquivar
           </Button>
