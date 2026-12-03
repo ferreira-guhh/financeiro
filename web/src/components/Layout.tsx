@@ -199,7 +199,7 @@ export function Layout() {
       </main>
 
       {/* Celular: barra de baixo */}
-      <nav aria-label="Atalhos" className="glass fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-40 flex items-center justify-between rounded-full p-1.5 lg:hidden">
+      <nav aria-label="Atalhos" className="glass !bg-surface-solid fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-40 flex items-center justify-between rounded-full p-1.5 lg:hidden">
         {DOCK.slice(0, 2).map((item) => (
           <DockLink key={item.to} {...item} />
         ))}

@@ -216,7 +216,7 @@ export function Modal({ open, onClose, title, children, wide, sheet }: { open: b
       }}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       className={cx(
-        'border border-rim bg-surface-solid p-0 text-ink shadow-[0_24px_80px_-20px_rgb(var(--shadow)/0.45)] backdrop:bg-[rgb(30_21_17/0.42)] backdrop:backdrop-blur-[3px]',
+        'border border-rim bg-surface-solid p-0 text-ink shadow-[0_24px_80px_-20px_rgb(var(--shadow)/0.45)] backdrop:bg-[rgb(30_21_17/0.42)]',
         sheet ? 'mb-0 mt-auto w-full max-w-none rounded-t-[28px] pb-[env(safe-area-inset-bottom)]' : cx('mx-auto mt-[8vh] w-[calc(100%-2rem)] rounded-3xl', wide ? 'max-w-3xl' : 'max-w-lg'),
       )}
     >
