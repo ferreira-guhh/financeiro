@@ -4,7 +4,7 @@ import { Button, ErrorNote, Field, Input } from '../components/ui';
 import { useAuth } from '../lib/auth';
 
 export function LoginPage() {
-  const { user, login, register } = useAuth();
+  const { user, login, loginDemo, register } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -14,18 +14,21 @@ export function LoginPage() {
 
   if (user) return <Navigate to="/" replace />;
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
-      if (mode === 'login') await login(email, password);
-      else await register(name, email, password);
+      await action();
     } catch (err) {
       setError(err);
     } finally {
       setBusy(false);
     }
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void run(() => (mode === 'login' ? login(email, password) : register(name, email, password)));
   };
 
   return (
@@ -61,6 +64,10 @@ export function LoginPage() {
           <Button type="submit" variant="primary" className="w-full" disabled={busy}>
             {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : 'Criar conta'}
           </Button>
+          <Button type="button" className="w-full" disabled={busy} onClick={() => void run(loginDemo)}>
+            Ver demonstração com dados fictícios
+          </Button>
+          {busy && <p role="status" className="text-center text-[13px] text-ink-3">O servidor gratuito pode levar até 1 minuto para acordar.</p>}
           <p className="text-center text-sm text-ink-2">
             {mode === 'login' ? 'Primeira vez aqui? ' : 'Já tem conta? '}
             <button type="button" className="font-medium text-accent hover:underline" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>

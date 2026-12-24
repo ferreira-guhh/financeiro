@@ -8,6 +8,7 @@ interface AuthState {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  loginDemo: () => Promise<void>;
   logout: () => void;
   /** Falha ao carregar a sessão que não é 401 (servidor fora do ar). */
   error: unknown;
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: Boolean(token) && me.isLoading,
     login: async (email, password) => finish(await post<{ token: string }>('/auth/login', { email, password })),
     register: async (name, email, password) => finish(await post<{ token: string }>('/auth/register', { name, email, password })),
+    loginDemo: async () => finish(await post<{ token: string }>('/auth/demo', {})),
     logout,
     error: token ? me.error : null,
     retry: () => void me.refetch(),

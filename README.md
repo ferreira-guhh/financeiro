@@ -1,5 +1,9 @@
 # Financeiro — gerenciador financeiro pessoal
 
+**No ar:** https://financeiro-phi-cyan.vercel.app — clique em **"Ver demonstração com dados fictícios"** para testar sem criar conta. O servidor é gratuito e pode levar até 1 minuto para acordar.
+
+![Painel do Financeiro](docs/screenshots/inicio.webp)
+
 Livro-caixa com contas, cartões, parcelamentos, contas fixas, metas, investimentos, dashboard, relatórios, previsão de caixa, simulador "E se?" e importação de extratos — construído a partir do seu planejamento consolidado, nas fases 1 a 5. As fases 6 (IA) e 7 (Open Finance) ficaram **preparadas na arquitetura, não implementadas**, como o próprio plano determina ("não implementar IA ou integração bancária antes de o núcleo financeiro estar estável").
 
 ```
@@ -23,7 +27,7 @@ npm run web            # terminal 2 → http://localhost:5173
 
 Com a demo: entre com `demo@financeiro.local` / `demo12345`. Sem ela, crie sua conta na tela de login.
 
-Testes: `npm test` (84 testes, contra um Postgres real — o banco `financeiro_test` é recriado a cada execução). Por padrão ele usa `postgres:postgres@localhost:5432`; se a sua senha for outra, rode com `TEST_DATABASE_URL=postgresql://usuario:senha@localhost:5432/financeiro_test npm test`.
+Testes: `npm test` (85 testes, contra um Postgres real — o banco `financeiro_test` é recriado a cada execução). Por padrão ele usa `postgres:postgres@localhost:5432`; se a sua senha for outra, rode com `TEST_DATABASE_URL=postgresql://usuario:senha@localhost:5432/financeiro_test npm test`.
 Backup: `DATABASE_URL=... api/scripts/backup.sh` (pg_dump com retenção; instruções de restauração no arquivo). No Windows, rode pelo Git Bash ou WSL.
 
 ## Seu planejamento → o que foi construído

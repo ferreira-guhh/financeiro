@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { DEMO_EMAIL, DEMO_PASSWORD, ensureDemo } from '../../db/demo-data.js';
 import { errorResponseSchema } from '../../shared/schemas.js';
 import {
   authResponseSchema,
@@ -45,6 +46,17 @@ export const authRoutes: FastifyPluginAsyncZod<{ rateLimitPerMinute: number }> =
     },
     async (request) => {
       const user = await service.login(request.body);
+      const token = app.jwt.sign({ sub: user.id, email: user.email });
+      return { token, user: toUserResponse(user) };
+    },
+  );
+
+  app.post(
+    '/demo',
+    { ...rateLimit, schema: { tags: ['auth'], response: { 200: authResponseSchema } } },
+    async () => {
+      await ensureDemo(app);
+      const user = await service.login({ email: DEMO_EMAIL, password: DEMO_PASSWORD });
       const token = app.jwt.sign({ sub: user.id, email: user.email });
       return { token, user: toUserResponse(user) };
     },
