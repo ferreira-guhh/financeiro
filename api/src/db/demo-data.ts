@@ -23,10 +23,10 @@ function rng(seed: number) {
   };
 }
 
-export async function seedDemo(app: FastifyInstance) {
-  await app.db.delete(users).where(eq(users.email, DEMO_EMAIL));
+export async function seedDemo(app: FastifyInstance, email = DEMO_EMAIL) {
+  await app.db.delete(users).where(eq(users.email, email));
 
-  const reg = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { name: 'Gustavo (demo)', email: DEMO_EMAIL, password: DEMO_PASSWORD } });
+  const reg = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { name: 'Gustavo (demo)', email, password: DEMO_PASSWORD } });
   const { token } = reg.json() as { token: string };
 
   const call = async (method: string, url: string, payload?: unknown) => {
@@ -135,25 +135,32 @@ export async function seedDemo(app: FastifyInstance) {
 }
 
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-let seeding: Promise<void> | null = null;
+const NEXT_EMAIL = 'demo-nova@financeiro.local';
+const OLD_EMAIL = 'demo-antiga@financeiro.local';
+let renewing: Promise<void> | null = null;
+
+/** Monta a demo nova à parte e só troca no fim; a anterior fica até a próxima troca, para não derrubar quem está nela. */
+async function renewDemo(app: FastifyInstance) {
+  await seedDemo(app, NEXT_EMAIL);
+  await app.db.transaction(async (tx) => {
+    await tx.delete(users).where(eq(users.email, OLD_EMAIL));
+    await tx.update(users).set({ email: OLD_EMAIL }).where(eq(users.email, DEMO_EMAIL));
+    await tx.update(users).set({ email: DEMO_EMAIL }).where(eq(users.email, NEXT_EMAIL));
+  });
+}
 
 /**
- * Garante uma conta demo recente: recria uma vez por semana, o que mantém as datas atuais
- * e desfaz o que visitantes tiverem alterado.
+ * Garante uma conta demo. Renova uma vez por semana, em segundo plano (leva mais de 1 minuto em produção),
+ * o que mantém as datas atuais e desfaz o que visitantes tiverem alterado.
  * shortcut: a trava vale só para um processo; usar advisory lock se a API tiver mais de uma instância.
  */
 export async function ensureDemo(app: FastifyInstance) {
   const [demo] = await app.db.select().from(users).where(eq(users.email, DEMO_EMAIL)).limit(1);
-  if (!seeding && demo && Date.now() - demo.createdAt.getTime() < MAX_AGE_MS) return;
+  if (demo && Date.now() - demo.createdAt.getTime() < MAX_AGE_MS) return;
 
-  seeding ??= seedDemo(app)
-    .catch(async (err) => {
-      // Não deixa uma demo pela metade valer pela semana inteira.
-      await app.db.delete(users).where(eq(users.email, DEMO_EMAIL));
-      throw err;
-    })
-    .finally(() => {
-      seeding = null;
-    });
-  await seeding;
+  renewing ??= renewDemo(app).finally(() => {
+    renewing = null;
+  });
+  if (demo) renewing.catch((err) => app.log.error(err, 'Falha ao renovar a demo'));
+  else await renewing;
 }
